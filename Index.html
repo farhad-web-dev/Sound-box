@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sound Box</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2236 0%, #0b0e17 70%);
+      color: #f4f6fb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(20, 26, 43, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: #9aa5c4;
+      margin-top: 2px;
+    }
+
+    .loop-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .loop-btn.active {
+      background: #16a34a;
+      box-shadow: 0 0 18px rgba(22, 163, 74, 0.45);
+    }
+
+    .loop-btn:active {
+      transform: scale(0.96);
+    }
+
+    .controls {
+      background: rgba(11, 14, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .slider-row label {
+      width: 64px;
+      font-weight: 600;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .slider-val {
+      width: 42px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #94a3b8;
+    }
+
+    .pads {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .pad {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 20px 16px;
+      background: linear-gradient(145deg, #1d2640, #13192c);
+      color: #f8fafc;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow: hidden;
+    }
+
+    .pad:active,
+    .pad.hit {
+      transform: scale(0.96);
+      border-color: #60a5fa;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+    }
+
+    .pad-name {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pad-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #8490b0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="header">
+      <div>
+        <h1 class="title">Sound Box</h1>
+        <p class="subtitle">Tap pads to play instant synth & drum sounds</p>
+      </div>
+      <button id="loopToggle" class="loop-btn" type="button">Beat: OFF</button>
+    </div>
+
+    <section class="controls" aria-label="Sound controls">
+      <div class="slider-row">
+        <label for="volumeSlider">Volume</label>
+        <input id="volumeSlider" type="range" min="0" max="100" value="75" />
+        <span id="volumeVal" class="slider-val">75%</span>
+      </div>
+      <div class="slider-row">
+        <label for="pitchSlider">Pitch</label>
+        <input id="pitchSlider" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+        <span id="pitchVal" class="slider-val">1.00x</span>
+      </div>
+    </section>
+
+    <section class="pads" aria-label="Sound pads">
+      <button class="pad" data-sound="kick" type="button">
+        <span class="pad-name">Deep Kick</span>
+        <span class="pad-tag">Low Punch</span>
+      </button>
+      <button class="pad" data-sound="snare" type="button">
+        <span class="pad-name">Crisp Snare</span>
+        <span class="pad-tag">Noise Snap</span>
+      </button>
+      <button class="pad" data-sound="hat" type="button">
+        <span class="pad-name">Hi-Hat</span>
+        <span class="pad-tag">Metallic Tick</span>
+      </button>
+      <button class="pad" data-sound="bass" type="button">
+        <span class="pad-name">Sub Bass</span>
+        <span class="pad-tag">Deep Glide</span>
+      </button>
+      <button class="pad" data-sound="laser" type="button">
+        <span class="pad-name">Laser Zap</span>
+        <span class="pad-tag">Sci-Fi Drop</span>
+      </button>
+      <button class="pad" data-sound="chime" type="button">
+        <span class="pad-name">Power Chime</span>
+        <span class="pad-tag">Bright Chord</span>
+      </button>
+      <button class="pad" data-sound="alert" type="button">
+        <span class="pad-name">Game Alert</span>
+        <span class="pad-tag">Double Ping</span>
+      </button>
+      <button class="pad" data-sound="siren" type="button">
+        <span class="pad-name">Pulse Siren</span>
+        <span class="pad-tag">Sweep Wave</span>
+      </button>
+    </section>
+
+    <p class="footer-note">Built with Web Audio API • No external audio files required</p>
+  </main>
+
+  <script>
+    let audioCtx = null;
+    let loopTimer = null;
+    let beatStep = 0;
+
+    const volumeSlider = document.getElementById("volumeSlider");
+    const pitchSlider = document.getElementById("pitchSlider");
+    const volumeVal = document.getElementById("volumeVal");
+    const pitchVal = document.getElementById("pitchVal");
+    const loopToggle = document.getElementById("loopToggle");
+    const pads = document.querySelectorAll(".pad");
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function getVolume() {
+      return Number(volumeSlider.value) / 100;
+    }
+
+    function getPitch() {
+      return Number(pitchSlider.value);
+    }
+
+    function createNoiseBuffer(ctx, duration) {
+      const sampleRate = ctx.sampleRate;
+      const length = Math.max(1, Math.floor(sampleRate * duration));
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function playSound(type) {
+      const ctx = ensureAudioContext();
+      const now = ctx.currentTime;
+      const vol = getVolume();
+      const pitch = getPitch();
+
+      if (vol <= 0) return;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(vol, now);
+      master.connect(ctx.destination);
+
+      if (type === "kick") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150 * pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(38 * pitch, now + 0.22);
+
+        gain.gain.setValueAtTime(1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "snare") {
+        const noise = ctx.createBufferSource();
+        noise.buffer = createNoiseBuffer(ctx, 0.18);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(900 * pitch, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.75, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        noise.start(now);
+        noise.stop(now + 0.19);
+      } else if (type === "hat") {
+        const noise = ctx.createBufferSource();
+        noise.buffer = createNoiseBuffer(ctx, 0.07);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(6000 * pitch, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        noise.start(now);
+        noise.stop(now + 0.08);
+      } else if (type === "bass") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(110 * pitch, now);
+        osc.frequency.linearRampToValueAtTime(65 * pitch, now + 0.35);
+
+        gain.gain.setValueAtTime(0.85, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.37);
+      } else if (type === "laser") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(920 * pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(140 * pitch, now + 0.22);
+
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === "chime") {
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = now + idx * 0.055;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq * pitch, start);
+
+          gain.gain.setValueAtTime(0.45, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      } else if (type === "alert") {
+        [0, 0.13].forEach((offset, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = now + offset;
+          osc.type = "square";
+          osc.frequency.setValueAtTime((i === 0 ? 740 : 988) * pitch, start);
+
+          gain.gain.setValueAtTime(0.32, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.1);
+
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(start);
+          osc.stop(start + 0.11);
+        });
+      } else if (type === "siren") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(420 * pitch, now);
+        osc.frequency.linearRampToValueAtTime(840 * pitch, now + 0.2);
+        osc.frequency.linearRampToValueAtTime(420 * pitch, now + 0.4);
+
+        gain.gain.setValueAtTime(0.42, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.43);
+      }
+    }
+
+    function flashPad(pad) {
+      pad.classList.add("hit");
+      setTimeout(() => pad.classList.remove("hit"), 140);
+    }
+
+    pads.forEach((pad) => {
+      pad.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        const type = pad.dataset.sound;
+        flashPad(pad);
+        playSound(type);
+      });
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      volumeVal.textContent = `${volumeSlider.value}%`;
+    });
+
+    pitchSlider.addEventListener("input", () => {
+      pitchVal.textContent = `${Number(pitchSlider.value).toFixed(2)}x`;
+    });
+
+    function toggleBeatLoop() {
+      if (loopTimer) {
+        clearInterval(loopTimer);
+        loopTimer = null;
+        beatStep = 0;
+        loopToggle.textContent = "Beat: OFF";
+        loopToggle.classList.remove("active");
+        return;
+      }
+
+      ensureAudioContext();
+      loopToggle.textContent = "Beat: ON";
+      loopToggle.classList.add("active");
+
+      const pattern = ["kick", "hat", "snare", "hat", "kick", "kick", "snare", "hat"];
+      const runStep = () => {
+        const sound = pattern[beatStep % pattern.length];
+        playSound(sound);
+        const matchingPad = document.querySelector(`.pad[data-sound="${sound}"]`);
+        if (matchingPad) flashPad(matchingPad);
+        beatStep += 1;
+      };
+
+      runStep();
+      loopTimer = setInterval(runStep, 220);
+    }
+
+    loopToggle.addEventListener("click", toggleBeatLoop);
+  </script>
+</body>
+</html>
